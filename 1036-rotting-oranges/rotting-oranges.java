@@ -1,60 +1,70 @@
 class Solution {
-    
-    private int[] delRow = {-1, 0, 1, 0};
-    private int[] delCol = {0, 1, 0, -1};
-
-    private boolean isValid(int i, int j, 
-                            int n, int m) {
-        
-        if(i < 0 || i >= n) return false;
-        if(j < 0 || j >= m) return false;
-        return true;
-    }
-    
     public int orangesRotting(int[][] grid) {
-        int count=0;
-        int total=0;
-        int time=0;
-        Queue <int []>q =new LinkedList<>();
-      int m=grid.length;
-      int n=grid[0].length;
-      for (int i=0;i<m;i++){
-        for(int j=0;j<n;j++){
-            if (grid[i][j]!=0){
-            total++;
-            }
-            if (grid[i][j]==2){
-                q.add(new int[]{i,j});
-            }
-        }
-      }
-      while (!q.isEmpty()){
 
-        int size=q.size();
-        count+=size;
-        for (int i=0;i<size;i++){
-        int cell[]=q.poll();
-        int r=cell[0];
-        int c=cell[1];
-        for(int j=0;j<4;j++){
-            int nr=delRow[j]+r;
-            int nc=delCol[j]+c;
+        int n = grid.length;
+        int m = grid[0].length;
 
-            if (isValid(nr,nc,m,n)&&(grid[nr][nc]==1)){
-                grid[nr][nc]=2;
-                q.add(new int[]{nr,nc});
+        Queue<int[]> q = new LinkedList<>();
+
+        int fresh = 0;
+        int minutes = 0;
+
+        // Add all initially rotten oranges to queue
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+
+                if (grid[i][j] == 2) {
+                    q.add(new int[]{i, j});
+                }
+                else if (grid[i][j] == 1) {
+                    fresh++;
+                }
             }
         }
 
-        }
-        if(!q.isEmpty()) time++;
-        
-      }
-      if(total==count) return time;
-      return -1;
+        // 4 directions: up, down, left, right
+        int[] drow = {-1, 1, 0, 0};
+        int[] dcol = {0, 0, -1, 1};
 
+        while (!q.isEmpty() && fresh > 0) {
+
+            int size = q.size();
+            boolean rotten = false;
+
+            for (int i = 0; i < size; i++) {
+
+                int[] curr = q.poll();
+
+                int row = curr[0];
+                int col = curr[1];
+
+                // Check all 4 neighbours
+                for (int k = 0; k < 4; k++) {
+
+                    int nrow = row + drow[k];
+                    int ncol = col + dcol[k];
+
+                    // Check boundaries and fresh orange
+                    if (nrow >= 0 && nrow < n &&
+                        ncol >= 0 && ncol < m &&
+                        grid[nrow][ncol] == 1) {
+
+                        grid[nrow][ncol] = 2;
+
+                        q.add(new int[]{nrow, ncol});
+
+                        fresh--;
+                        rotten = true;
+                    }
+                }
+            }
+
+            // Increment only if at least one orange became rotten
+            if (rotten) {
+                minutes++;
+            }
+        }
+
+        return fresh == 0 ? minutes : -1;
     }
-
 }
-
-

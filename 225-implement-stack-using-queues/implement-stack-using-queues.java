@@ -1,32 +1,36 @@
+import java.util.*;
+
 class MyStack {
-    Queue<Integer> q1;
-    Queue<Integer> q2;
-    
+    private Queue<Integer> mainQueue;
+    private Queue<Integer> tempQueue;
+
     public MyStack() {
-        q1 = new LinkedList<>();
-        q2 = new LinkedList<>();
+        mainQueue = new LinkedList<>();
+        tempQueue = new LinkedList<>();
     }
-    
+
     public void push(int x) {
-        q2.add(x);
-        while (!q1.isEmpty()) {
-            q2.add(q1.remove());
+        tempQueue.add(x);
+
+        while (!mainQueue.isEmpty()) {
+            tempQueue.add(mainQueue.remove());
         }
-        Queue<Integer> temp = q1;
-        q1 = q2;
-        q2 = temp;
+
+        Queue<Integer> swap = mainQueue;
+        mainQueue = tempQueue;
+        tempQueue = swap;
     }
-    
+
     public int pop() {
-        return q1.remove();
+        return mainQueue.remove();
     }
-    
+
     public int top() {
-        return q1.peek();
+        return mainQueue.peek();
     }
-    
+
     public boolean empty() {
-        return q1.isEmpty();
+        return mainQueue.isEmpty();
     }
 }
 
